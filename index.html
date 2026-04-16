@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Business Law Challenge Game - Championship Edition</title>
+<style>
+  :root{
+    --bg:#eef2ff; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#d1d5db;
+    --navy:#0f172a; --blue:#1d4ed8; --green:#15803d; --gold:#b45309; --red:#b91c1c;
+    --shadow:0 12px 30px rgba(15,23,42,.12); --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(180deg,#e0e7ff 0%, #f8fafc 100%)}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px}
+  .hero{background:linear-gradient(135deg,var(--navy),#1e3a8a);color:white;border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+  h1,h2,h3,h4{margin:0 0 10px}
+  p{line-height:1.45}
+  .scorebar{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+  .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+  .pill span{display:block;font-size:.85rem;opacity:.9}
+  .pill strong{display:block;font-size:1.1rem;margin-top:4px}
+  .hero-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:12px}
+  .small-note{font-size:.95rem;color:#dbeafe}
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 14px}
+  .tab{border:none;background:white;color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .tab.active{background:#111827;color:white}
+  .section{display:none}
+  .section.active{display:block}
+  .card{background:var(--panel);border:1px solid #e5e7eb;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+  .mini-card{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .meter{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:8px}
+  .meter>div{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);width:0%;transition:width .25s ease}
+  .champ-banner{background:linear-gradient(90deg,#7c2d12,#d97706,#f59e0b);color:white;border-radius:16px;padding:16px;margin-bottom:14px}
+  .flashcard{min-height:260px;perspective:1000px;margin-top:16px}
+  .flashcard-inner{position:relative;width:100%;min-height:260px;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:center;background:white}
+  .back{transform:rotateY(180deg);background:#eff6ff}
+  .tag{font-size:.8rem;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:12px}
+  .controls,.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button.primary,button.secondary,button.good,button.bad{border:none;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+  button.primary{background:#111827;color:white}
+  button.secondary{background:#e5e7eb;color:#111827}
+  button.good{background:var(--green);color:white}
+  button.bad{background:var(--red);color:white}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .bank,.match-area{min-height:360px;background:#f8fafc;border:1px dashed var(--line);border-radius:16px;padding:14px}
+  .draggable{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:grab}
+  .term{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px;margin:10px 0 8px;font-weight:700}
+  .dropzone{min-height:72px;border:2px dashed #cbd5e1;border-radius:12px;padding:12px;background:white;margin-bottom:10px}
+  .dropzone.correct{background:#f0fdf4;border-color:var(--green)}
+  .dropzone.incorrect{background:#fef2f2;border-color:var(--red)}
+  .question{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .question.answered{background:#f8fafc}
+  .choices{display:flex;gap:10px;margin-top:10px}
+  .feedback{margin-top:8px;font-weight:700}
+  .correct-text{color:var(--green)}
+  .incorrect-text{color:var(--red)}
+  .subtle{color:var(--muted)}
+  .certificate{max-width:980px;margin:0 auto;padding:36px;border-radius:22px;background:linear-gradient(180deg,#fffef7,#fff);border:8px solid #d4af37;box-shadow:var(--shadow)}
+  .certificate-inner{border:2px solid #e5c96a;border-radius:18px;padding:28px;text-align:center}
+  .seal{width:110px;height:110px;margin:16px auto;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde68a,#d97706);color:#78350f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;text-align:center;border:4px solid #fef3c7}
+  .cert-name{font-size:2rem;font-weight:800;margin:16px 0;color:#111827}
+  .cert-score{font-size:1.25rem;margin:10px 0}
+  .cert-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:22px;text-align:center}
+  .cert-box{border-top:2px solid #d1d5db;padding-top:12px}
+  .hide-print{display:block}
+  @media print{
+    body{background:white}
+    .hide-print{display:none !important}
+    .wrap{padding:0;max-width:none}
+    .certificate{box-shadow:none}
+  }
+  @media (max-width:960px){
+    .scorebar,.hero-grid,.overview-grid,.grid-2,.cert-meta{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Business Law Challenge Game</h1>
+    <p>Choose a chapter mode or unlock the mixed-review Championship. Championship mode blends Banking, Bankruptcy, and Agency into a single capstone round.</p>
+    <div class="scorebar">
+      <div class="pill"><span>Current Mode</span><strong id="currentChapterName">Banking</strong></div>
+      <div class="pill"><span>Timer</span><strong id="timerDisplay">10:00</strong></div>
+      <div class="pill"><span>Matching</span><strong id="matchingScore">0 / 10</strong></div>
+      <div class="pill"><span>True / False</span><strong id="tfScore">0 / 15</strong></div>
+      <div class="pill"><span>Total Score</span><strong id="totalScore">0 / 25</strong></div>
+    </div>
+    <div class="hero-grid">
+      <div class="small-note">
+        <strong>Rank:</strong> <span id="rankText">Beginner Barrister</span><br>
+        <strong>Badge:</strong> <span id="badgeText">Bronze Reviewer</span><br>
+        <strong>Certificate Ready:</strong> <span id="certReadyText">No</span><br>
+        <strong>Championship Unlock:</strong> <span id="champStatus">Locked</span>
+      </div>
+      <div>
+        <label for="studentName"><strong>Student name for certificate</strong></label><br>
+        <input id="studentName" type="text" placeholder="Enter student name" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #cbd5e1;margin-top:8px;">
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active chapter-tab" data-chapter="banking">Chapter 14 Banking</button>
+    <button class="tab chapter-tab" data-chapter="bankruptcy">Chapter 15 Bankruptcy</button>
+    <button class="tab chapter-tab" data-chapter="agency">Chapter 16 Agency</button>
+    <button class="tab chapter-tab" data-chapter="championship" id="championshipTab">Championship Mode</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active section-tab" data-section="overview">Overview</button>
+    <button class="tab section-tab" data-section="flashcards">Flash Cards</button>
+    <button class="tab section-tab" data-section="matching">Matching</button>
+    <button class="tab section-tab" data-section="tfquiz">True / False</button>
+    <button class="tab section-tab" data-section="certificate">Certificate</button>
+    <button class="tab section-tab" data-section="teacher">Teacher Notes</button>
+  </div>
+
+  <section id="overview" class="section active">
+    <div class="card">
+      <div id="champBanner" class="champ-banner" style="display:none;">
+        <h2>Championship Mode</h2>
+        <p>This is the capstone round. No chapter labels can save you now. Students have to separate similar-looking rules across Banking, Bankruptcy, and Agency.</p>
+      </div>
+      <h2>Progress Dashboard</h2>
+      <div class="overview-grid">
+        <div class="mini-card">
+          <h3>Flash Cards Viewed</h3>
+          <div class="subtle"><span id="flashProgressText">0 / 8</span></div>
+          <div class="meter"><div id="flashProgressBar"></div></div>
+        </div>
+        <div class="mini-card">
+          <h3>Matching Complete</h3>
+          <div class="subtle"><span id="matchingProgressText">0 / 5</span></div>
+          <div class="meter"><div id="matchingProgressBar"></div></div>
+        </div>
+        <div class="mini-card">
+          <h3>True / False Complete</h3>
+          <div class="subtle"><span id="tfProgressText">0 / 15</span></div>
+          <div class="meter"><div id="tfProgressBar"></div></div>
+        </div>
+        <div class="mini-card">
+          <h3>Mode Goal</h3>
+          <div class="subtle" id="modeGoalText">Complete Banking, Bankruptcy, and Agency to unlock Championship.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flashcards" class="section">
+    <div class="card">
+      <h2 id="flashTitle">Flash Cards</h2>
+      <p class="subtle">Click the card to flip it. In Championship, flash cards mix all three subjects.</p>
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-inner">
+          <div class="face front">
+            <div class="tag" id="fcChapter">Chapter</div>
+            <h3 id="fcTerm">Term</h3>
+            <p class="subtle">Click to reveal the answer.</p>
+          </div>
+          <div class="face back">
+            <div class="tag">Definition / Key Idea</div>
+            <h3 id="fcAnswer">Answer</h3>
+            <p id="fcNote" class="subtle"></p>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="secondary" id="prevCard">Previous</button>
+        <button class="primary" id="flipCard">Flip Card</button>
+        <button class="secondary" id="nextCard">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="matching" class="section">
+    <div class="card">
+      <h2 id="matchingTitle">Matching for Points</h2>
+      <p class="subtle">Five randomized matches appear each round. Each correct match earns <strong>2 points</strong>. Maximum: <strong>10 points</strong>.</p>
+      <div class="grid-2">
+        <div class="bank" id="definitionBank"></div>
+        <div class="match-area" id="matchArea"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="checkMatches">Check Matches</button>
+        <button class="secondary" id="resetMatches">New Random Matching Set</button>
+      </div>
+      <div id="matchingFeedback" class="subtle" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <section id="tfquiz" class="section">
+    <div class="card">
+      <h2 id="tfTitle">True / False for Points</h2>
+      <p class="subtle">Fifteen randomized statements appear per mode. Each correct answer earns <strong>1 point</strong>. Maximum: <strong>15 points</strong>.</p>
+      <div id="tfContainer"></div>
+      <div class="actions">
+        <button class="secondary" id="resetTF">New Random True / False Set</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="certificate" class="section">
+    <div class="card hide-print" style="margin-bottom:16px;">
+      <h2>Certificate Instructions</h2>
+      <p class="subtle">Enter the student name, complete the mode, then take a screenshot of the certificate or print it as PDF.</p>
+      <div class="actions">
+        <button class="primary" id="refreshCertificate">Refresh Certificate</button>
+        <button class="secondary" onclick="window.print()">Print Certificate</button>
+      </div>
+    </div>
+    <div class="certificate" id="certificateCapture">
+      <div class="certificate-inner">
+        <h2 style="font-size:2.2rem;color:#92400e;">Certificate of Completion</h2>
+        <p style="font-size:1.1rem;">Business Law Challenge Game</p>
+        <div class="seal" id="certSeal">READY</div>
+        <p>This certifies that</p>
+        <div class="cert-name" id="certStudentName">Student Name</div>
+        <p>has completed the challenge in</p>
+        <h3 id="certChapterName" style="font-size:1.8rem;color:#1d4ed8;">Chapter 14 Banking</h3>
+        <div class="cert-score"><strong>Score:</strong> <span id="certScore">0 / 25</span></div>
+        <div class="cert-score"><strong>Rank:</strong> <span id="certRank">Beginner Barrister</span></div>
+        <div class="cert-score"><strong>Badge:</strong> <span id="certBadge">Bronze Reviewer</span></div>
+        <div class="cert-score"><strong>Time Remaining:</strong> <span id="certTime">10:00</span></div>
+        <div class="cert-meta">
+          <div class="cert-box"><strong>Date</strong><br><span id="certDate"></span></div>
+          <div class="cert-box"><strong>Mode</strong><br><span id="certChapterShort">Banking</span></div>
+          <div class="cert-box"><strong>Status</strong><br><span id="certStatus">In Progress</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="teacher" class="section">
+    <div class="card">
+      <h2>Teacher Notes</h2>
+      <ul>
+        <li>Championship mode unlocks only after the student scores at least 18/25 in Banking, Bankruptcy, and Agency.</li>
+        <li>Championship uses mixed flash cards, mixed matching, and mixed true/false pulled from all three pools.</li>
+        <li>This is the best place to catch whether students truly understand differences among similar doctrines.</li>
+        <li>Certificates are screenshot-friendly and print well to PDF.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const BASE_TIMER_SECONDS = 600;
+const CHAMP_TIMER_SECONDS = 720;
+const MATCH_COUNT = 5;
+const TF_COUNT = 15;
+
+const gameData = {
+  banking: {
+    name: "Chapter 14 Banking", short: "Banking",
+    flashcards: [
+      {chapter:"Banking",term:"Certified Check",answer:"A check the bank agrees in advance to honor, with funds set aside for payment.",note:"The bank is directly standing behind the item."},
+      {chapter:"Banking",term:"Wrongful Dishonor",answer:"When a bank refuses to pay a properly payable check even though sufficient funds are available.",note:"The customer may recover resulting damages."},
+      {chapter:"Banking",term:"Stale Check",answer:"An uncertified check presented more than six months after its date.",note:"The bank is usually not obligated to pay it."},
+      {chapter:"Banking",term:"Stop-Payment Order",answer:"A direction from the drawer telling the bank not to pay a check.",note:"Banks can face liability if they ignore it."},
+      {chapter:"Banking",term:"Forged Indorsement",answer:"A false signature on transfer that generally prevents title from passing properly.",note:"This ruins holder status."},
+      {chapter:"Banking",term:"Depositary Bank",answer:"The first bank to take an item for collection.",note:"Students often confuse this with the payor bank."},
+      {chapter:"Banking",term:"Payor Bank",answer:"The bank on which the check is drawn.",note:"Also called the drawee bank."},
+      {chapter:"Banking",term:"Substitute Check",answer:"A paper reproduction of an original check that can be legally used like the original.",note:"Part of modern image-based check processing."}
+    ],
+    matchingPool: [
+      {concept:"Certified Check",definition:"A bank agrees in advance to accept and pay the check with funds reserved for that purpose."},
+      {concept:"Wrongful Dishonor",definition:"A bank refuses to pay a properly payable check even though the customer has sufficient funds."},
+      {concept:"Stale Check",definition:"An uncertified check presented more than six months after its date."},
+      {concept:"Stop-Payment Order",definition:"The drawer directs the bank not to pay the item."},
+      {concept:"Forged Indorsement",definition:"A false signature on transfer that generally does not pass title."},
+      {concept:"Depositary Bank",definition:"The first bank to take a check for collection."},
+      {concept:"Payor Bank",definition:"The bank on which a check is drawn and from which payment is expected."},
+      {concept:"Substitute Check",definition:"A legal paper copy of an original check created from an image."}
+    ],
+    tfPool: [
+      {statement:"Because checks serve as a substitute for cash, they can facilitate financial record keeping.",answer:true,explanation:"True."},
+      {statement:"Debit cards represent the most common type of negotiable instrument.",answer:false,explanation:"False."},
+      {statement:"When a bank certifies a check, the bank agrees in advance to accept the check and reserve funds for payment.",answer:true,explanation:"True."},
+      {statement:"When a customer makes a deposit into a checking account, the customer becomes a debtor and the bank becomes the creditor.",answer:false,explanation:"False."},
+      {statement:"When a bank wrongfully dishonors a check, it is liable to the customer for resulting damages.",answer:true,explanation:"True."},
+      {statement:"If a check is dishonored for insufficient funds, the drawee bank is automatically liable to the payee in a civil suit.",answer:false,explanation:"False."},
+      {statement:"A bank is not obligated to pay an uncertified check presented more than six months after its date.",answer:true,explanation:"True."},
+      {statement:"A customer should promptly examine monthly statements and report forged signatures.",answer:true,explanation:"True."},
+      {statement:"The bank on which a check is drawn is the depositary bank.",answer:false,explanation:"False."},
+      {statement:"Checks received after a cutoff time can be deferred for posting until the next banking day.",answer:true,explanation:"True."},
+      {statement:"Electronic banking has reduced the number of possibilities for tampering with private banking information.",answer:false,explanation:"False."},
+      {statement:"If part of a commercial EFT is covered by the Electronic Fund Transfer Act, the entire transaction is excluded from UCC Article 4A.",answer:true,explanation:"True."},
+      {statement:"Online payment systems are not among the most common types of electronic fund transfer systems.",answer:false,explanation:"False."},
+      {statement:"A forged drawer signature normally requires the bank to recredit the customer’s account unless defenses apply.",answer:true,explanation:"True."},
+      {statement:"A substitute check cannot be used as proof of payment.",answer:false,explanation:"False."}
+    ]
+  },
+  bankruptcy: {
+    name: "Chapter 15 Bankruptcy", short: "Bankruptcy",
+    flashcards: [
+      {chapter:"Bankruptcy",term:"Security Interest",answer:"A legal claim in collateral that secures payment or performance of an obligation.",note:"This is the backbone of secured credit."},
+      {chapter:"Bankruptcy",term:"Perfection",answer:"The legal step, often filing, that protects the secured party’s interest against third parties.",note:"Attachment and perfection are not the same thing."},
+      {chapter:"Bankruptcy",term:"Means Test",answer:"A Chapter 7 screening device used to detect substantial abuse.",note:"Income level matters here."},
+      {chapter:"Bankruptcy",term:"Debtor in Possession",answer:"In Chapter 11, the debtor usually remains in control and performs duties similar to a trustee.",note:"That is why Chapter 11 can preserve a business."},
+      {chapter:"Bankruptcy",term:"Automatic Stay",answer:"A pause on most collection efforts once the bankruptcy petition is filed.",note:"This takes effect quickly and matters immediately."},
+      {chapter:"Bankruptcy",term:"Chapter 7",answer:"Liquidation bankruptcy designed to discharge many debts after nonexempt assets are administered.",note:"Fast, but not painless."},
+      {chapter:"Bankruptcy",term:"Chapter 11",answer:"Reorganization bankruptcy commonly used by businesses to continue operations while restructuring debt.",note:"Survival is the key theme."},
+      {chapter:"Bankruptcy",term:"Chapter 13",answer:"Repayment plan bankruptcy for individuals with regular income.",note:"The debtor keeps assets and pays over time."}
+    ],
+    matchingPool: [
+      {concept:"Security Interest",definition:"A legal interest in collateral that secures a debt or obligation."},
+      {concept:"Perfection",definition:"The process that protects a secured party’s claim against other creditors or buyers."},
+      {concept:"Means Test",definition:"A screening tool used in Chapter 7 to detect substantial abuse."},
+      {concept:"Debtor in Possession",definition:"In Chapter 11, the debtor stays in control and functions much like a trustee."},
+      {concept:"Automatic Stay",definition:"A pause on most collection actions once the petition is filed."},
+      {concept:"Chapter 7",definition:"Liquidation bankruptcy involving administration of the estate and discharge of many debts."},
+      {concept:"Chapter 11",definition:"Reorganization bankruptcy commonly used to keep a business operating."},
+      {concept:"Chapter 13",definition:"Repayment plan bankruptcy for individuals with regular income."}
+    ],
+    tfPool: [
+      {statement:"Business as we know it could not exist without secured transactions because sellers and lenders would be less likely to extend credit.",answer:true,explanation:"True."},
+      {statement:"Improper filing of a financing statement can render a security interest unperfected.",answer:true,explanation:"True."},
+      {statement:"A security agreement must describe the collateral.",answer:true,explanation:"True."},
+      {statement:"The last perfected security interest has first priority over other perfected security interests.",answer:false,explanation:"False."},
+      {statement:"When a debtor defaults, a secured creditor can often take possession of collateral without a court order if this can be done without breach of the peace.",answer:true,explanation:"True."},
+      {statement:"One of bankruptcy law’s main goals is to ensure preferential treatment of certain creditors over all others.",answer:false,explanation:"False."},
+      {statement:"A court can dismiss a Chapter 7 petition if it finds substantial abuse.",answer:true,explanation:"True."},
+      {statement:"If a debtor’s income falls below the local median, there is a presumption of abuse.",answer:false,explanation:"False."},
+      {statement:"Once a bankruptcy petition is properly filed, creditors can continue most legal actions against the debtor.",answer:false,explanation:"False."},
+      {statement:"In a Chapter 7 proceeding, unsecured creditors’ claims are subordinate to secured creditors’ claims.",answer:true,explanation:"True."},
+      {statement:"A discharge under Chapter 7 frees a debtor of all debts.",answer:false,explanation:"False."},
+      {statement:"In Chapter 11, a debtor corporation and its creditors may agree on a plan under which the corporation pays a portion of its debt.",answer:true,explanation:"True."},
+      {statement:"In Chapter 11, the role of the debtor in possession is similar to that of a trustee in Chapter 7.",answer:true,explanation:"True."},
+      {statement:"In Chapter 13, the debtor retains possession of assets.",answer:true,explanation:"True."},
+      {statement:"Under Chapter 13, all debts are dischargeable.",answer:false,explanation:"False."}
+    ]
+  },
+  agency: {
+    name: "Chapter 16 Agency", short: "Agency",
+    flashcards: [
+      {chapter:"Agency",term:"Principal",answer:"The party who authorizes another to act on his or her behalf.",note:"Authority starts here."},
+      {chapter:"Agency",term:"Agent",answer:"The party who agrees to act for the principal and subject to the principal’s control.",note:"Agency can exist even without a formal written contract in many settings."},
+      {chapter:"Agency",term:"Actual Authority",answer:"Authority the principal intentionally gives the agent by words or conduct.",note:"Principal to agent."},
+      {chapter:"Agency",term:"Apparent Authority",answer:"Authority created when a third party reasonably believes the agent has authority because of the principal’s conduct.",note:"Principal to third party."},
+      {chapter:"Agency",term:"Respondeat Superior",answer:"A doctrine imposing vicarious liability for an employee’s tort committed within the scope of employment.",note:"A classic exam trap."},
+      {chapter:"Agency",term:"Ratification",answer:"A principal’s affirmance of an unauthorized act, making it binding.",note:"The principal adopts the act after the fact."},
+      {chapter:"Agency",term:"Independent Contractor",answer:"A worker not subject to the same degree of control as an employee.",note:"Control is the major clue."},
+      {chapter:"Agency",term:"Fiduciary Duty",answer:"A duty of loyalty, care, and obedience owed by the agent to the principal.",note:"Students should never reduce agency to mere convenience."}
+    ],
+    matchingPool: [
+      {concept:"Principal",definition:"The party who authorizes another to act on his or her behalf."},
+      {concept:"Agent",definition:"The party who agrees to act for the principal and subject to the principal’s control."},
+      {concept:"Actual Authority",definition:"Authority created by what the principal communicates to the agent."},
+      {concept:"Apparent Authority",definition:"Authority created by what the principal communicates to a third party."},
+      {concept:"Respondeat Superior",definition:"A doctrine imposing vicarious liability for an employee’s tort within the scope of employment."},
+      {concept:"Ratification",definition:"A principal’s approval of an unauthorized act after it occurs."},
+      {concept:"Independent Contractor",definition:"A worker who is not controlled in the same manner as an employee."},
+      {concept:"Fiduciary Duty",definition:"Duties of loyalty, care, obedience, accounting, and confidentiality owed by an agent."}
+    ],
+    tfPool: [
+      {statement:"In an agency relationship, the principal agrees to represent or act for the agent.",answer:false,explanation:"False."},
+      {statement:"By using agents, a principal can conduct multiple business operations simultaneously in various locations.",answer:true,explanation:"True."},
+      {statement:"Using an agent can result in liability imposed on the principal.",answer:true,explanation:"True."},
+      {statement:"Agency relationships cannot exist outside employment.",answer:false,explanation:"False."},
+      {statement:"A truck driver who regularly drives a company truck is most likely an employee.",answer:true,explanation:"True."},
+      {statement:"The greater the employer’s control over the work, the more likely the worker is an employee.",answer:true,explanation:"True."},
+      {statement:"Agency relationships always require consideration and must always be in writing.",answer:false,explanation:"False."},
+      {statement:"Any person can be an agent, regardless of whether he or she has capacity to contract.",answer:true,explanation:"True."},
+      {statement:"An agency relationship can arise by ratification.",answer:true,explanation:"True."},
+      {statement:"When an agent’s acts create the appearance of agency, the principal may be estopped to deny it.",answer:true,explanation:"True."},
+      {statement:"The duties an agent owes arise only if they are expressly written in the agreement.",answer:false,explanation:"False."},
+      {statement:"Actual authority arises from what a principal makes clear to a third party.",answer:false,explanation:"False."},
+      {statement:"When an agent acts within authority, a disclosed principal is liable to the third party on the contract.",answer:true,explanation:"True."},
+      {statement:"A principal may not be liable for an agent’s negligence committed within the scope of employment.",answer:false,explanation:"False."},
+      {statement:"Once an agency relationship ends, the agent automatically loses every possible ability to bind the principal in all circumstances.",answer:false,explanation:"False."}
+    ]
+  }
+};
+
+function buildChampionshipData(){
+  const allFlash = [...gameData.banking.flashcards, ...gameData.bankruptcy.flashcards, ...gameData.agency.flashcards];
+  const allMatch = [...gameData.banking.matchingPool, ...gameData.bankruptcy.matchingPool, ...gameData.agency.matchingPool];
+  const allTF = [...gameData.banking.tfPool, ...gameData.bankruptcy.tfPool, ...gameData.agency.tfPool];
+  return {
+    name:"Championship Mode",
+    short:"Championship",
+    flashcards:allFlash,
+    matchingPool:allMatch,
+    tfPool:allTF
+  };
+}
+gameData.championship = buildChampionshipData();
+
+let currentChapter = "banking";
+let currentCard = 0;
+let timerInterval = null;
+
+const chapterState = {
+  banking: makeChapterState(BASE_TIMER_SECONDS),
+  bankruptcy: makeChapterState(BASE_TIMER_SECONDS),
+  agency: makeChapterState(BASE_TIMER_SECONDS),
+  championship: makeChapterState(CHAMP_TIMER_SECONDS)
+};
+
+function makeChapterState(timer){
+  return {
+    timerRemaining: timer,
+    flashViewed: new Set(),
+    matchingScore: 0,
+    tfScore: 0,
+    matched: new Set(),
+    answered: new Set(),
+    currentMatchingSet: [],
+    currentTFSet: []
+  };
+}
+
+function shuffle(arr){ return [...arr].sort(() => Math.random() - 0.5); }
+function sample(arr, count){ return shuffle(arr).slice(0, Math.min(count, arr.length)); }
+
+function isChampUnlocked(){
+  return ["banking","bankruptcy","agency"].every(k => (chapterState[k].matchingScore + chapterState[k].tfScore) >= 18);
+}
+function updateChampStatus(){
+  const unlocked = isChampUnlocked();
+  document.getElementById("champStatus").textContent = unlocked ? "Unlocked" : "Locked";
+  const btn = document.getElementById("championshipTab");
+  btn.style.opacity = unlocked ? "1" : ".65";
+}
+
+function setSection(section){
+  document.querySelectorAll(".section-tab").forEach(b => b.classList.toggle("active", b.dataset.section === section));
+  document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === section));
+}
+document.querySelectorAll(".section-tab").forEach(btn => btn.addEventListener("click", () => setSection(btn.dataset.section)));
+
+document.querySelectorAll(".chapter-tab").forEach(btn => btn.addEventListener("click", () => {
+  const chapter = btn.dataset.chapter;
+  if(chapter === "championship" && !isChampUnlocked()){
+    beep("error");
+    alert("Championship Mode is locked. Score at least 18 out of 25 in Banking, Bankruptcy, and Agency first.");
+    return;
+  }
+  setChapter(chapter);
+}));
+
+function setChapter(chapter){
+  currentChapter = chapter;
+  currentCard = 0;
+  document.querySelectorAll(".chapter-tab").forEach(b => b.classList.toggle("active", b.dataset.chapter === chapter));
+  document.getElementById("currentChapterName").textContent = gameData[chapter].name;
+  document.getElementById("champBanner").style.display = chapter === "championship" ? "block" : "none";
+  document.getElementById("modeGoalText").textContent = chapter === "championship"
+    ? "Mixed-review capstone: identify the right doctrine without chapter hints."
+    : "Reach at least 18/25 in each standard chapter to unlock Championship.";
+  if(chapterState[chapter].currentMatchingSet.length === 0) chapterState[chapter].currentMatchingSet = sample(gameData[chapter].matchingPool, MATCH_COUNT);
+  if(chapterState[chapter].currentTFSet.length === 0) chapterState[chapter].currentTFSet = sample(gameData[chapter].tfPool, TF_COUNT);
+  renderCard();
+  buildMatching();
+  renderTF();
+  updateScore();
+  updateProgress();
+  refreshCertificate();
+  resetTimerForChapter();
+  updateChampStatus();
+}
+
+function formatTime(seconds){
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function resetTimerForChapter(){
+  if(timerInterval) clearInterval(timerInterval);
+  document.getElementById("timerDisplay").textContent = formatTime(chapterState[currentChapter].timerRemaining);
+  timerInterval = setInterval(() => {
+    const state = chapterState[currentChapter];
+    if(state.timerRemaining > 0){
+      state.timerRemaining -= 1;
+      document.getElementById("timerDisplay").textContent = formatTime(state.timerRemaining);
+      refreshCertificate();
+      if(state.timerRemaining === 0) beep("timeout");
+    }
+  }, 1000);
+}
+
+function getRank(score, isChamp){
+  if(isChamp){
+    if(score === 25) return {rank:"Champion of Business Law", badge:"Platinum Crown"};
+    if(score >= 22) return {rank:"Cross-Doctrine Closer", badge:"Gold Championship"};
+    if(score >= 18) return {rank:"Mixed-Mode Finisher", badge:"Silver Championship"};
+    if(score >= 12) return {rank:"Qualifier", badge:"Bronze Championship"};
+    return {rank:"Contender", badge:"Entry Championship"};
+  }
+  if(score === 25) return {rank:"Master of the Code", badge:"Gold Honors"};
+  if(score >= 22) return {rank:"Senior Counselor", badge:"Gold Distinction"};
+  if(score >= 18) return {rank:"Case Closer", badge:"Silver Merit"};
+  if(score >= 12) return {rank:"Statute Scout", badge:"Bronze Reviewer"};
+  return {rank:"Beginner Barrister", badge:"Bronze Starter"};
+}
+
+function updateScore(){
+  const state = chapterState[currentChapter];
+  const total = state.matchingScore + state.tfScore;
+  const rank = getRank(total, currentChapter === "championship");
+  document.getElementById("matchingScore").textContent = `${state.matchingScore} / 10`;
+  document.getElementById("tfScore").textContent = `${state.tfScore} / 15`;
+  document.getElementById("totalScore").textContent = `${total} / 25`;
+  document.getElementById("rankText").textContent = rank.rank;
+  document.getElementById("badgeText").textContent = rank.badge;
+  document.getElementById("certReadyText").textContent = total === 25 ? "Yes" : total >= 18 ? "Almost" : "No";
+  updateChampStatus();
+}
+
+function updateProgress(){
+  const state = chapterState[currentChapter];
+  const flashTotal = gameData[currentChapter].flashcards.length;
+  document.getElementById("flashProgressText").textContent = `${state.flashViewed.size} / ${flashTotal}`;
+  document.getElementById("matchingProgressText").textContent = `${state.matched.size} / ${MATCH_COUNT}`;
+  document.getElementById("tfProgressText").textContent = `${state.answered.size} / ${state.currentTFSet.length}`;
+  document.getElementById("flashProgressBar").style.width = `${(state.flashViewed.size / flashTotal) * 100}%`;
+  document.getElementById("matchingProgressBar").style.width = `${(state.matched.size / MATCH_COUNT) * 100}%`;
+  document.getElementById("tfProgressBar").style.width = `${(state.answered.size / state.currentTFSet.length) * 100}%`;
+}
+
+function renderCard(){
+  const state = chapterState[currentChapter];
+  const cards = gameData[currentChapter].flashcards;
+  const card = cards[currentCard];
+  state.flashViewed.add(currentCard);
+  document.getElementById("flashTitle").textContent = `${gameData[currentChapter].name} Flash Cards`;
+  document.getElementById("fcChapter").textContent = card.chapter || gameData[currentChapter].name;
+  document.getElementById("fcTerm").textContent = card.term;
+  document.getElementById("fcAnswer").textContent = card.answer;
+  document.getElementById("fcNote").textContent = card.note;
+  document.getElementById("flashcard").classList.remove("flipped");
+  updateProgress();
+}
+document.getElementById("flashcard").addEventListener("click", () => {document.getElementById("flashcard").classList.toggle("flipped");beep("flip");});
+document.getElementById("flipCard").addEventListener("click", () => {document.getElementById("flashcard").classList.toggle("flipped");beep("flip");});
+document.getElementById("nextCard").addEventListener("click", () => {currentCard = (currentCard + 1) % gameData[currentChapter].flashcards.length; renderCard();});
+document.getElementById("prevCard").addEventListener("click", () => {currentCard = (currentCard - 1 + gameData[currentChapter].flashcards.length) % gameData[currentChapter].flashcards.length; renderCard();});
+
+function buildMatching(){
+  const state = chapterState[currentChapter];
+  const set = state.currentMatchingSet;
+  document.getElementById("matchingTitle").textContent = `${gameData[currentChapter].name} Matching for Points`;
+  const definitionBank = document.getElementById("definitionBank");
+  const matchArea = document.getElementById("matchArea");
+  definitionBank.innerHTML = "<h3>Definitions</h3>";
+  matchArea.innerHTML = "<h3>Concepts</h3>";
+  shuffle(set).forEach((item, index) => {
+    const d = document.createElement("div");
+    d.className = "draggable";
+    d.draggable = true;
+    d.textContent = item.definition;
+    d.dataset.concept = item.concept;
+    d.addEventListener("dragstart", e => {
+      e.dataTransfer.setData("text/plain", JSON.stringify({concept:item.concept, definition:item.definition}));
+    });
+    definitionBank.appendChild(d);
+  });
+  set.forEach(item => {
+    const t = document.createElement("div");
+    t.className = "term";
+    t.textContent = item.concept;
+    const z = document.createElement("div");
+    z.className = "dropzone";
+    z.dataset.answer = item.concept;
+    z.innerHTML = "<span class='subtle'>Drop the matching definition here</span>";
+    z.addEventListener("dragover", e => e.preventDefault());
+    z.addEventListener("drop", e => {
+      e.preventDefault();
+      const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+      z.dataset.selected = payload.concept;
+      z.textContent = payload.definition;
+      beep("drop");
+    });
+    matchArea.appendChild(t);
+    matchArea.appendChild(z);
+  });
+  document.getElementById("matchingFeedback").textContent = "";
+}
+document.getElementById("checkMatches").addEventListener("click", () => {
+  const state = chapterState[currentChapter];
+  let round = 0;
+  document.querySelectorAll(".dropzone").forEach(zone => {
+    zone.classList.remove("correct","incorrect");
+    if(zone.dataset.selected === zone.dataset.answer){
+      zone.classList.add("correct");
+      if(!state.matched.has(zone.dataset.answer)){
+        state.matched.add(zone.dataset.answer);
+        state.matchingScore += 2;
+        round += 2;
+      }
+    } else zone.classList.add("incorrect");
+  });
+  if(round > 0) beep("success"); else beep("error");
+  document.getElementById("matchingFeedback").textContent = round > 0
+    ? `You earned ${round} new matching point${round === 1 ? "" : "s"} this round.`
+    : "No new matching points this round.";
+  updateScore(); updateProgress(); refreshCertificate();
+});
+document.getElementById("resetMatches").addEventListener("click", () => {
+  const state = chapterState[currentChapter];
+  state.currentMatchingSet = sample(gameData[currentChapter].matchingPool, MATCH_COUNT);
+  state.matchingScore = 0;
+  state.matched.clear();
+  buildMatching(); updateScore(); updateProgress(); refreshCertificate();
+});
+
+function renderTF(){
+  const state = chapterState[currentChapter];
+  const set = state.currentTFSet;
+  document.getElementById("tfTitle").textContent = `${gameData[currentChapter].name} True / False for Points`;
+  const container = document.getElementById("tfContainer");
+  container.innerHTML = "";
+  set.forEach((q, i) => {
+    const box = document.createElement("div");
+    box.className = "question";
+    box.innerHTML = `<div><strong>${i+1}.</strong> ${q.statement}</div>
+      <div class="choices"><button class="good" data-choice="true">True</button><button class="bad" data-choice="false">False</button></div>
+      <div class="feedback" id="fb-${i}"></div>`;
+    const buttons = box.querySelectorAll("button");
+    buttons.forEach(btn => btn.addEventListener("click", () => {
+      if(state.answered.has(i)) return;
+      state.answered.add(i);
+      const chosen = btn.dataset.choice === "true";
+      const correct = chosen === q.answer;
+      if(correct){ state.tfScore += 1; beep("success"); } else beep("error");
+      box.classList.add("answered");
+      buttons.forEach(b => b.disabled = true);
+      const fb = box.querySelector(`#fb-${i}`);
+      fb.innerHTML = correct
+        ? `<span class="correct-text">Correct. +1 point.</span> ${q.explanation}`
+        : `<span class="incorrect-text">Incorrect. +0 points.</span> ${q.explanation}`;
+      updateScore(); updateProgress(); refreshCertificate();
+    }));
+    container.appendChild(box);
+  });
+}
+document.getElementById("resetTF").addEventListener("click", () => {
+  const state = chapterState[currentChapter];
+  state.currentTFSet = sample(gameData[currentChapter].tfPool, TF_COUNT);
+  state.tfScore = 0;
+  state.answered.clear();
+  renderTF(); updateScore(); updateProgress(); refreshCertificate();
+});
+
+function refreshCertificate(){
+  const state = chapterState[currentChapter];
+  const total = state.matchingScore + state.tfScore;
+  const rank = getRank(total, currentChapter === "championship");
+  const name = document.getElementById("studentName").value.trim() || "Student Name";
+  const status = total === 25 ? "Completed with Full Score" : total >= 18 ? "Completed Strongly" : total >= 10 ? "In Progress" : "Needs More Review";
+  const seal = currentChapter === "championship"
+    ? (total === 25 ? "CHAMPION" : total >= 18 ? "FINALIST" : "CONTENDER")
+    : (total === 25 ? "HONORS" : total >= 18 ? "MERIT" : total >= 10 ? "PROGRESS" : "READY");
+  document.getElementById("certStudentName").textContent = name;
+  document.getElementById("certChapterName").textContent = gameData[currentChapter].name;
+  document.getElementById("certScore").textContent = `${total} / 25`;
+  document.getElementById("certRank").textContent = rank.rank;
+  document.getElementById("certBadge").textContent = rank.badge;
+  document.getElementById("certTime").textContent = formatTime(state.timerRemaining);
+  document.getElementById("certDate").textContent = new Date().toLocaleDateString();
+  document.getElementById("certChapterShort").textContent = gameData[currentChapter].short;
+  document.getElementById("certStatus").textContent = status;
+  document.getElementById("certSeal").textContent = seal;
+}
+document.getElementById("studentName").addEventListener("input", refreshCertificate);
+document.getElementById("refreshCertificate").addEventListener("click", refreshCertificate);
+
+function beep(type){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if(type === "success"){ o.frequency.setValueAtTime(660, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18); o.start(); o.stop(ctx.currentTime + 0.18); }
+    else if(type === "error"){ o.frequency.setValueAtTime(220, ctx.currentTime); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2); o.start(); o.stop(ctx.currentTime + 0.2); }
+    else if(type === "flip"){ o.frequency.setValueAtTime(440, ctx.currentTime); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08); o.start(); o.stop(ctx.currentTime + 0.08); }
+    else if(type === "drop"){ o.frequency.setValueAtTime(520, ctx.currentTime); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06); o.start(); o.stop(ctx.currentTime + 0.06); }
+    else if(type === "timeout"){ o.frequency.setValueAtTime(180, ctx.currentTime); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45); o.start(); o.stop(ctx.currentTime + 0.45); }
+  } catch(e){}
+}
+
+setChapter("banking");
+</script>
+</body>
+</html>
